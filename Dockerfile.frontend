@@ -1,0 +1,10 @@
+ARG BASE_IMAGE=node:22-alpine3.20
+
+FROM $BASE_IMAGE AS builder
+
+WORKDIR /var/www/html
+
+# run npm install when package.json exists
+RUN (test -f package.json && npm install) || true
+
+CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]

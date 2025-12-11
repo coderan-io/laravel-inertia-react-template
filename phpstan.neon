@@ -1,0 +1,15 @@
+parameters:
+    level: 8
+    paths:
+        - app
+        - database
+        - routes
+        - resources/views
+        - tests
+    excludePaths:
+        - vendor
+        - node_modules
+    ignoreErrors:
+        -
+            message: '#Undefined variable: \$this#'
+            path: routes/console.php

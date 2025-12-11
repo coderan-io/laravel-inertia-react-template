@@ -1,0 +1,74 @@
+services:
+  app: &app
+    build:
+      context: .
+      dockerfile: Dockerfile.app
+    environment:
+      CONTAINER_ROLE: app
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      - db
+      - redis
+      - mailpit
+    tty: true
+
+  scheduler:
+    <<: *app
+    environment:
+      CONTAINER_ROLE: scheduler
+
+  horizon:
+    <<: *app
+    environment:
+      CONTAINER_ROLE: horizon
+
+  nginx:
+    image: nginx:1.29-alpine
+    volumes:
+      - ./:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - app
+
+  db:
+    image: postgres:18-alpine3.23
+    environment:
+      MYSQL_ROOT_PASSWORD: "admin"
+      POSTGRES_DB: "secretwhisper"
+      POSTGRES_USER: "secretwhisper"
+      POSTGRES_PASSWORD: "secretwhisper"
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    labels:
+      - dev.orbstack.http-port=5432
+
+  redis:
+    image: redis:8.0-alpine
+    volumes:
+      - redisdata:/data
+
+  mailpit:
+    image: axllent/mailpit
+    tty: true
+    labels:
+      - dev.orbstack.http-port=8025
+  #        ports:
+  #            - "127.0.0.1:8025:8025" # web ui
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    volumes:
+      - ./:/var/www/html
+    environment:
+      FONTAWESOME_NPM_AUTH_TOKEN: ${FONTAWESOME_NPM_AUTH_TOKEN}
+    ports:
+      - "5173:5173"
+    labels:
+      - dev.orbstack.http-port=5173
+
+volumes:
+  dbdata:
+  redisdata:

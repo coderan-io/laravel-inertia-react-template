@@ -1,0 +1,20 @@
+{
+    "compilerOptions": {
+        "target": "ES2023",
+        "moduleResolution": "node",
+        "module": "ES2022",
+        "jsx": "react-jsx",
+        "lib": [
+            "ES2023",
+            "DOM"
+        ],
+        "types": [
+            "vite/client",
+        ],
+        "strict": true,
+        "typeRoots": [
+            "./node_modules/@types",
+            "./resources/frontend"
+        ]
+    },
+}
